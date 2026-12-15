@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Light: cool paper + ink. Dark: deep ink-blue. One accent (cobalt); status colours are used only for status. */
+:root {
+  --radius: 0.375rem;
+  --background: #f6f7f9;
+  --foreground: #0e1726;
+  --card: #ffffff;
+  --card-foreground: #0e1726;
+  --popover: #ffffff;
+  --popover-foreground: #0e1726;
+  --primary: #2f5bea;
+  --primary-foreground: #ffffff;
+  --secondary: #eceff4;
+  --secondary-foreground: #0e1726;
+  --muted: #eef1f5;
+  --muted-foreground: #5b6679;
+  --accent: #e8edf7;
+  --accent-foreground: #0e1726;
+  --destructive: #d23b4e;
+  --border: #e2e6ec;
+  --input: #d5dbe4;
+  --ring: #2f5bea;
+  --raised: #fbfcfd;
+  --ok: #0f9d6b; --warn: #c77700; --bad: #d23b4e; --info: #2f5bea;
+  --m-get: #2f5bea; --m-post: #0f9d6b; --m-put: #c77700; --m-patch: #7a4fd6; --m-delete: #d23b4e; --m-other: #5b6679;
+}
+.dark {
+  --background: #0b1220;
+  --foreground: #dce5f2;
+  --card: #111a2b;
+  --card-foreground: #dce5f2;
+  --popover: #111a2b;
+  --popover-foreground: #dce5f2;
+  --primary: #6c95ff;
+  --primary-foreground: #0b1220;
+  --secondary: #17233a;
+  --secondary-foreground: #dce5f2;
+  --muted: #14203a;
+  --muted-foreground: #8a98b2;
+  --accent: #1a2a47;
+  --accent-foreground: #eef3fb;
+  --destructive: #ff6b7d;
+  --border: #1e2a3f;
+  --input: #2a3956;
+  --ring: #6c95ff;
+  --raised: #142038;
+  --ok: #38d39f; --warn: #f0b04a; --bad: #ff6b7d; --info: #6c95ff;
+  --m-get: #6c95ff; --m-post: #38d39f; --m-put: #f0b04a; --m-patch: #b496ff; --m-delete: #ff6b7d; --m-other: #8a98b2;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-raised: var(--raised);
+  --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad); --color-info: var(--info);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: 0.75rem;
+  --font-sans: "Instrument Sans Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Code", ui-monospace, Consolas, monospace;
+}
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html, body, #app { height: 100%; overflow: hidden; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-size: 13px; font-feature-settings: "tnum", "cv11"; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  ::selection { background: color-mix(in oklab, var(--primary) 30%, transparent); }
+}
+
+/* thin scrollbars that only show on hover */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+*:hover::-webkit-scrollbar-thumb { background-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Electron: the titlebar is a drag handle; controls inside it opt out */
+.drag { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+.electron .titlebar-pad { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px); }
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--bad) 55%, transparent); } 100% { box-shadow: 0 0 0 7px transparent; } }
+.rec-dot { animation: pulse-ring 1.6s ease-out infinite; }
+@keyframes sweep { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.pending-edge { background: linear-gradient(180deg, var(--info), transparent, var(--info)); background-size: 100% 200%; animation: sweep 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .rec-dot, .pending-edge { animation: none; } * { transition-duration: 0.01ms !important; } }

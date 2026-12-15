@@ -1,0 +1,69 @@
+{
+  "name": "http-inspector",
+  "productName": "http inspector",
+  "version": "0.1.0",
+  "description": "Local HTTP/HTTPS inspector for the calls a DLL makes through its host process",
+  "main": "main.js",
+  "author": "http inspector",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.httpinspector.app",
+    "productName": "http inspector",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "ui"
+      },
+      {
+        "from": "../build/pyinstaller/backend",
+        "to": "backend"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "http-inspector-setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    },
+    "portable": {
+      "artifactName": "http-inspector-${version}-portable.${ext}"
+    }
+  }
+}
