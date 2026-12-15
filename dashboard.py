@@ -104,9 +104,26 @@ def set_system_proxy(enable):
     _notify()
 
 
+def _dead_loopback_proxy():
+    """True when Windows points at a 127.0.0.1:<port> proxy that nothing is listening on (a leftover of ours)."""
+    if not _reg_get('ProxyEnable', 0):
+        return False
+    server = str(_reg_get('ProxyServer', '')).strip()
+    host, _, port = server.rpartition(':')
+    if host not in ('127.0.0.1', 'localhost') or not port.isdigit():
+        return False                                   # not a plain loopback proxy: someone else's, leave it
+    try:
+        socket.create_connection(('127.0.0.1', int(port)), 0.3).close()
+        return False                                   # something is serving it
+    except OSError:
+        return True
+
+
 def restore_proxy():
     try:
-        if os.name == 'nt' and os.path.exists(BACKUP):
+        if os.name != 'nt':
+            return
+        if os.path.exists(BACKUP) or _dead_loopback_proxy():   # no backup (lost/crashed): still don't leave a dead proxy on
             set_system_proxy(False)
     except Exception:
         pass
